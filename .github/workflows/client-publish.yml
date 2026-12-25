@@ -41,9 +41,16 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Trigger portfolio site update
+        # The token goes in through env, not `${{ }}` inside the script.
+        # GitHub pastes a `${{ }}` value into the script text before the shell
+        # reads it, which writes the token into the script file on disk and
+        # would run any shell syntax it contained. As a variable it is only
+        # ever data.
+        env:
+          DISPATCH_TOKEN: ${{ secrets.PORTFOLIO_DISPATCH_TOKEN }}
         run: |
           curl -L -X POST \
-            -H "Authorization: Bearer ${{ secrets.PORTFOLIO_DISPATCH_TOKEN }}" \
+            -H "Authorization: Bearer ${DISPATCH_TOKEN}" \
             -H "Accept: application/vnd.github+json" \
             https://api.github.com/repos/zaherkarp/zaherkarp.github.io/dispatches \
             -d '{"event_type":"skillsprout-release"}'
